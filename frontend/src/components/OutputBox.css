@@ -1,0 +1,62 @@
+.output-box {
+  background: #fff;
+  border: 1px solid #d8dae3;
+  border-radius: 8px;
+  padding: 1.25rem;
+  min-height: 160px;
+}
+
+.output-box__title {
+  margin: 0 0 1rem;
+  font-size: 0.875rem;
+  font-weight: 600;
+  color: #3d3d5c;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+}
+
+.output-box__placeholder {
+  margin: 0;
+  color: #9a9ab0;
+  font-size: 0.9rem;
+}
+
+.output-box__content {
+  margin: 0;
+  white-space: pre-wrap;
+  word-break: break-word;
+  font-family: inherit;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #2a2a3e;
+}
+
+.output-box__error {
+  color: #c0392b;
+  font-size: 0.9rem;
+  line-height: 1.5;
+}
+
+.output-box__loading {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  color: #5c5c7a;
+  font-size: 0.9rem;
+}
+
+/* Simple CSS loading spinner */
+.spinner {
+  width: 22px;
+  height: 22px;
+  border: 3px solid #e8eaf0;
+  border-top-color: #4f6ef7;
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}

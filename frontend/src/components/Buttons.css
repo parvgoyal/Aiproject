@@ -1,0 +1,32 @@
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.buttons__btn {
+  flex: 1;
+  min-width: 140px;
+  padding: 0.75rem 1rem;
+  font-size: 0.9rem;
+  font-weight: 500;
+  color: #fff;
+  background: #4f6ef7;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+  transition: background 0.15s ease, transform 0.1s ease;
+}
+
+.buttons__btn:hover:not(:disabled) {
+  background: #3d5ae0;
+}
+
+.buttons__btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+
+.buttons__btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}

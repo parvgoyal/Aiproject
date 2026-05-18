@@ -1,0 +1,31 @@
+.input-box label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #3d3d5c;
+}
+
+.input-box__textarea {
+  width: 100%;
+  padding: 0.875rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  border: 1px solid #d8dae3;
+  border-radius: 8px;
+  resize: vertical;
+  font-family: inherit;
+  background: #fff;
+  transition: border-color 0.15s ease;
+}
+
+.input-box__textarea:focus {
+  outline: none;
+  border-color: #4f6ef7;
+  box-shadow: 0 0 0 3px rgba(79, 110, 247, 0.15);
+}
+
+.input-box__textarea:disabled {
+  background: #eef0f4;
+  cursor: not-allowed;
+}
