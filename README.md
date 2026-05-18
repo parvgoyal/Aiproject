@@ -56,51 +56,75 @@ npm start
 
 App opens at **http://localhost:3000**
 
-## Deployment (100% free — no Blueprint)
+## Deployment (100% free)
 
-> **Skip Blueprint** on Render — it often asks for a paid plan. Use **Web Service** (free tier) instead.
+### ⚠️ Common mistakes
+
+| Platform | Wrong | Correct |
+|----------|-------|---------|
+| **Render** | Runtime = **Node** | Runtime = **Python 3** |
+| **Render** | Root = repo root | Root Directory = **`backend`** |
+| **Vercel** | Preset = **Services** | Preset = **Create React App** |
+| **Vercel** | Root = `/` (repo root) | Root Directory = **`frontend`** |
+
+---
 
 ### Backend (Render — free Web Service)
 
-1. Go to [render.com](https://render.com) → sign in with GitHub.
-2. Click **New +** → **Web Service** (not Blueprint).
-3. Connect repo: [parvgoyal/Aiproject](https://github.com/parvgoyal/Aiproject).
-4. Use these settings:
+**If your deploy failed:** delete the old Render service and create a new one with the settings below.
+
+1. [render.com](https://render.com) → **New +** → **Web Service** (not Blueprint).
+2. Repo: [parvgoyal/Aiproject](https://github.com/parvgoyal/Aiproject).
 
    | Setting | Value |
    |---------|--------|
    | **Name** | `aiproject-api` |
+   | **Language / Runtime** | **Python 3** ← must NOT be Node |
    | **Root Directory** | `backend` |
-   | **Runtime** | Python 3 |
    | **Build Command** | `pip install -r requirements.txt` |
    | **Start Command** | `gunicorn app:app` |
    | **Instance Type** | **Free** |
 
-5. **Environment Variables** → Add:
-   - `GEMINI_API_KEY` = your key from [aistudio.google.com/apikey](https://aistudio.google.com/apikey)
+3. **Environment Variables:**
+   - `GEMINI_API_KEY` = your [Gemini API key](https://aistudio.google.com/apikey)
    - `FLASK_ENV` = `production`
 
-6. Click **Create Web Service**. Copy your URL when live (e.g. `https://aiproject-api.onrender.com`).
+4. **Create Web Service** → wait until status is **Live**.
 
-> Free tier sleeps after ~15 min idle; first request may take 30–60 seconds to wake up.
+---
 
 ### Frontend (Vercel — free)
 
-1. Go to [vercel.com](https://vercel.com) → **Add New** → **Project**.
-2. Import [parvgoyal/Aiproject](https://github.com/parvgoyal/Aiproject).
-3. **Environment Variables** → Add:
+**If Deploy button is greyed out:** change **Application Preset** from **Services** to **Create React App**.
+
+1. [vercel.com](https://vercel.com) → **Add New** → **Project** → import repo.
+2. **Configure Project:**
+
+   | Setting | Value |
+   |---------|--------|
+   | **Framework Preset** | **Create React App** |
+   | **Root Directory** | `frontend` ← click Edit, type `frontend` |
+   | **Build Command** | `npm run build` (default) |
+   | **Output Directory** | `build` (default) |
+
+3. **Environment Variables:**
    - `REACT_APP_API_URL` = your Render URL (e.g. `https://aiproject-api.onrender.com`)
-4. Click **Deploy** (Vercel reads `vercel.json` automatically).
 
-### CORS (after Vercel deploy)
+4. Click **Deploy**.
 
-In Render → your service → **Environment** → add:
+> Do **not** use the **Services** preset — it expects a monorepo `vercel.json` and disables Deploy.
+
+---
+
+### CORS (after Vercel is live)
+
+Render → **Environment** → add:
 
 ```
-CORS_ORIGINS=https://your-app-name.vercel.app
+CORS_ORIGINS=https://your-project.vercel.app
 ```
 
-Replace with your real Vercel URL, then **Manual Deploy** → Redeploy.
+Then **Manual Deploy** → Redeploy backend.
 
 ## API endpoints
 
