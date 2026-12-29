@@ -1,10 +1,8 @@
-# AI Task Automation
+# AI Task Automation — Workflow Studio
 
-A simple full-stack web app that uses Gemini to summarize text, generate emails, and extract key points.
+A full-stack text-to-output workspace that orchestrates independent summarization, key-insight extraction and professional email drafting tasks. The React client runs selected tasks concurrently against the Flask API, tracks per-task states, supports cancellation and exports completed results with source provenance. Gemini-generated outputs are clearly distinguished from server-side demo outputs and deterministic browser-only previews.
 
-This app uses Gemini API for AI processing. If API limits are reached, a fallback response is shown to ensure uninterrupted user experience.
-
-**Live repo:** [github.com/parvgoyal/Aiproject](https://github.com/parvgoyal/Aiproject)
+**Live demo:** [aiproject-azure.vercel.app](https://aiproject-azure.vercel.app/) · [Source repository](https://github.com/parvgoyal/Aiproject)
 
 ## Folder structure
 
@@ -136,9 +134,13 @@ Then **Manual Deploy** → Redeploy backend.
 
 ## Usage
 
-1. Type or paste text in the input box.
-2. Click **Summarize**, **Generate Email**, or **Extract Key Points**.
-3. View the AI response in the output section.
+1. Paste source material or select one of the three example templates.
+2. Choose one or more tasks in Workflow Builder.
+3. Choose AI workflow (API calls) or Local preview (deterministic browser-only extractive outputs), then run.
+4. Inspect each independent result, including source and processing duration. Cancel a running workflow or retry failed tasks. Export completed results to Markdown or copy them.
+5. Restore up to eight runs from in-memory session history. Input text is not stored in browser persistent storage; AI mode sends your text to the configured backend and its model provider.
+
+The local preview does not use an LLM and is explicitly labeled. If the API is unreachable, the task reports a failure and offers an explicit local preview. The backend may provide its own labeled fallback when Gemini is unavailable.
 
 ## Reliability and tests
 
@@ -148,3 +150,11 @@ Requests accept up to 12,000 characters; longer input is rejected rather than si
 cd backend
 python -m unittest -v
 ```
+
+The frontend workflow helpers have dependency-free Node tests for request validation, source attribution, cancellation, malformed responses and Markdown export:
+
+```bash
+cd frontend
+node --test tests/workflow.test.mjs
+```
+
