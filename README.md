@@ -139,3 +139,12 @@ Then **Manual Deploy** → Redeploy backend.
 1. Type or paste text in the input box.
 2. Click **Summarize**, **Generate Email**, or **Extract Key Points**.
 3. View the AI response in the output section.
+
+## Reliability and tests
+
+Requests accept up to 12,000 characters; longer input is rejected rather than silently truncated. Responses include `source` (`ai` or `demo`) so clients can distinguish model output from local fallback. Set `GEMINI_MODEL` to a model supported by your account. The backend bounds request size and provider timeout; the frontend also times out and reports empty responses.
+
+```bash
+cd backend
+python -m unittest -v
+```

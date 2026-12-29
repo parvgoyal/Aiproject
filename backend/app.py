@@ -10,27 +10,24 @@ from flask_cors import CORS
 from dotenv import load_dotenv
 
 # Load API key from backend/.env
-load_dotenv(override=True)
+load_dotenv()
 
 app = Flask(__name__)
+app.config['MAX_CONTENT_LENGTH'] = 128 * 1024
 
 # Allow frontend (local + deployed). Set CORS_ORIGINS in production.
-cors_origins = os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",")
+cors_origins = [origin.strip() for origin in os.getenv("CORS_ORIGINS", "http://localhost:3000").split(",") if origin.strip()]
 CORS(app, origins=cors_origins)
 
 # Gemini settings
 API_KEY = os.getenv("GEMINI_API_KEY", "your-gemini-api-key-here")
-MODEL_NAME = "gemini-1.5-flash"
-MAX_INPUT_CHARS = 500
+MODEL_NAME = os.getenv("GEMINI_MODEL", "gemini-3.8-flash")
+MAX_INPUT_CHARS = 12000
 DEMO_PREFIX = "⚠️ AI temporarily unavailable. Showing sample output."
 
 # Configure the Gemini client once at startup
-genai.configure(api_key=API_KEY)
-
-
-def truncate_text(text: str) -> str:
-    """Limit input length to reduce token usage and quota consumption."""
-    return text[:MAX_INPUT_CHARS]
+if API_KEY and API_KEY != 'your-gemini-api-key-here':
+    genai.configure(api_key=API_KEY)
 
 
 def demo_summarize(text: str) -> str:
@@ -62,23 +59,25 @@ def demo_keypoints(text: str) -> str:
     return f"{DEMO_PREFIX}\n\n{bullets}"
 
 
-def call_gemini(prompt: str, fallback_fn, text: str) -> str:
+def call_gemini(prompt: str, fallback_fn, text: str):
     """
     Send a prompt to Gemini and return the response text.
     On failure, runs a local demo helper so each route returns different output.
     """
+    if not API_KEY or API_KEY == 'your-gemini-api-key-here':
+        return fallback_fn(text), 'demo'
     try:
         model = genai.GenerativeModel(MODEL_NAME)
-        response = model.generate_content(prompt)
+        response = model.generate_content(prompt, request_options={'timeout': 20})
 
         if response.text and response.text.strip():
-            return response.text.strip()
+            return response.text.strip(), 'ai'
 
     except Exception:
-        # Covers quota (429), rate limits, network errors, invalid model, etc.
-        pass
+        # Do not log user text or provider credentials.
+        app.logger.warning('Gemini request failed; using local fallback')
 
-    return fallback_fn(text)
+    return fallback_fn(text), 'demo'
 
 
 def get_text_from_request():
@@ -86,12 +85,16 @@ def get_text_from_request():
     if not request.is_json:
         return None, (jsonify({"error": "Request must be JSON"}), 400)
 
-    data = request.get_json(silent=True) or {}
-    text = (data.get("text") or "").strip()
+    data = request.get_json(silent=True)
+    if not isinstance(data, dict) or not isinstance(data.get("text"), str):
+        return None, (jsonify({"error": "text must be a string"}), 400)
+    text = data["text"].strip()
 
     if not text:
         return None, (jsonify({"error": "Missing or empty 'text' field"}), 400)
 
+    if len(text) > MAX_INPUT_CHARS:
+        return None, (jsonify({'error': f'Text exceeds {MAX_INPUT_CHARS} characters'}), 400)
     return text, None
 
 
@@ -102,9 +105,9 @@ def summarize():
     if error:
         return error
 
-    prompt = f"Summarize in 5 concise points:\n\n{truncate_text(text)}"
-    result = call_gemini(prompt, demo_summarize, text)
-    return jsonify({"result": result})
+    prompt = f"Summarize in 5 concise points:\n\n{text}"
+    result, source = call_gemini(prompt, demo_summarize, text)
+    return jsonify({"result": result, "source": source})
 
 
 @app.route("/email", methods=["POST"])
@@ -114,9 +117,9 @@ def generate_email():
     if error:
         return error
 
-    prompt = f"Write a short professional email:\n\n{truncate_text(text)}"
-    result = call_gemini(prompt, demo_email, text)
-    return jsonify({"result": result})
+    prompt = f"Write a short professional email:\n\n{text}"
+    result, source = call_gemini(prompt, demo_email, text)
+    return jsonify({"result": result, "source": source})
 
 
 @app.route("/keypoints", methods=["POST"])
@@ -126,9 +129,14 @@ def extract_key_points():
     if error:
         return error
 
-    prompt = f"Extract key points in bullet form:\n\n{truncate_text(text)}"
-    result = call_gemini(prompt, demo_keypoints, text)
-    return jsonify({"result": result})
+    prompt = f"Extract key points in bullet form:\n\n{text}"
+    result, source = call_gemini(prompt, demo_keypoints, text)
+    return jsonify({"result": result, "source": source})
+
+
+@app.errorhandler(413)
+def payload_too_large(_error):
+    return jsonify({"error": "Request body too large"}), 413
 
 
 @app.route("/health", methods=["GET"])
